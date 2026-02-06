@@ -1,0 +1,111 @@
+#include <stdio.h>
+#include <conio.h>
+#include <stdlib.h>
+#include <windows.h>
+
+#define MAZE_WIDTH 20  
+#define MAZE_HEIGHT 20
+
+// Define the maze layout
+char maze[MAZE_HEIGHT][MAZE_WIDTH] = {
+    {'#', '#', '#', '#', '#', '#', '#', '#', '#', '#'},
+    {'#', 'S', '.', '.', '.', '.', '#', '.', '.', '#'},
+    {'#', '#', '#', '.', '#', '.', '#', '.', '#', '#'},
+    {'#', '.', '.', '.', '#', '.', '.', '.', '#', '#'},
+    {'#', '.', '#', '#', '#', '.', '#', '.', '#', '#'},
+    {'#', '.', '#', '.', '.', '.', '#', '#', '.', '#'},
+    {'#', '#', '#', '#', '.', '#', '.', '.', '#', '#'},
+    {'#', '.', '.', '#', '#', '.', '.', '.', '#', '#'},
+    {'#', '.', '#', '#', '#', '.', '#', '.', 'E', '#'},
+    {'#', '#', '#', '#', '#', '#', '#', '#', '#', '#'}
+};
+
+// Starting position of the player
+int player_x = 1;
+int player_y = 1;
+
+// Function to draw the maze
+void draw_maze() {
+    system("cls"); // Clear the screen
+
+    for (int y = 0; y < MAZE_HEIGHT; y++) {
+        for (int x = 0; x < MAZE_WIDTH; x++) {
+            if (x == player_x && y == player_y) {
+                printf("P "); // Draw the player as 'P'
+            } else {
+                printf("%c ", maze[y][x]);
+            }
+        }
+        printf("\n");
+    }
+}
+
+// Function to move the player
+void move_player(char input) {
+    int new_x = player_x;
+    int new_y = player_y;
+
+    switch (input) {
+        case 'w': // Move up
+            new_y--;
+            break;
+        case 's': // Move down
+            new_y++;
+            break;
+        case 'a': // Move left
+            new_x--;
+            break;
+        case 'd': // Move right
+            new_x++;
+            break;
+        default:
+            return; // Invalid key press
+    }
+
+    // Check if the new position is valid (inside bounds and not a wall)
+    if (new_x >= 0 && new_x < MAZE_WIDTH && new_y >= 0 && new_y < MAZE_HEIGHT && maze[new_y][new_x] != '#') {
+        player_x = new_x;
+        player_y = new_y;
+    }
+}
+
+// Function to check if the player has reached the exit
+int check_exit() {
+    if (maze[player_y][player_x] == 'E') {
+        return 1; // Exit found
+    }
+    return 0;
+}
+
+int main() {
+    char input;
+    int game_over = 0;
+
+    while (!game_over) {
+        draw_maze(); // Draw the maze with the player's current position
+
+        // Check for user input
+        if (_kbhit()) {
+            input = _getch();  // Get the key press
+
+            if (input == 27) {  // ESC key to exit
+                break;
+            }
+
+            move_player(input); // Move the player based on input
+        }
+
+        // Check if the player has reached the exit
+        if (check_exit()) {
+            game_over = 1; // End the game if the player reaches the exit
+        }
+
+        Sleep(80); // Sleep to control the game speed
+    }
+
+    // End message when the game is over
+    system("cls");
+    printf("Congratulations! You've reached the exit.\n");
+
+    return 0;
+}
